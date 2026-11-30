@@ -109,6 +109,57 @@ export default class TemplateRepository implements ITemplateRepository {
       .populate("selectedThemeId", "title");
   }
 
+  async patchImageSlot(
+    slug: string,
+    slot: string,
+    url: string,
+    publicId: string
+  ): Promise<ITemplate | null> {
+    const normalized = slug.toLowerCase();
+
+    const updated = await TemplateModel.findOneAndUpdate(
+      { slug: normalized, "images.slot": slot },
+      { $set: { "images.$.url": url, "images.$.publicId": publicId } },
+      { new: true, runValidators: true }
+    )
+      .populate("categoryId", "name")
+      .populate("selectedThemeId", "title");
+
+    if (updated) {
+      return updated;
+    }
+
+    return TemplateModel.findOneAndUpdate(
+      { slug: normalized },
+      { $push: { images: { slot, url, publicId } } },
+      { new: true, runValidators: true }
+    )
+      .populate("categoryId", "name")
+      .populate("selectedThemeId", "title");
+  }
+
+  async patchContentItemImage(
+    slug: string,
+    collection: "galleryItems" | "loveStoryItems" | "programItems",
+    index: number,
+    url: string,
+    publicId: string
+  ): Promise<ITemplate | null> {
+    const path = `content.${collection}.${index}`;
+    return TemplateModel.findOneAndUpdate(
+      { slug: slug.toLowerCase(), [path]: { $exists: true } },
+      {
+        $set: {
+          [`${path}.url`]: url,
+          [`${path}.publicId`]: publicId,
+        },
+      },
+      { new: true, runValidators: true }
+    )
+      .populate("categoryId", "name")
+      .populate("selectedThemeId", "title");
+  }
+
   async updateSelectedTheme(id: string, selectedThemeId: string): Promise<ITemplate | null> {
     return TemplateModel.findByIdAndUpdate(
       id,

@@ -25,7 +25,6 @@ import {
   droppedProgramPhotoIds,
   findTemplateImage,
   restoreProgramPhotos,
-  upsertTemplateImage,
 } from "../../models/template.model";
 import type ITemplateRepository from "../../repositories/interfaces/template-repository.interface";
 import type IThemeRepository from "../../repositories/interfaces/theme-repository.interface";
@@ -81,6 +80,12 @@ export default class TemplateService implements ITemplateService {
       }
 
       const fields = requestBody(body);
+
+      // Image upload: patch only that slot/index — never overwrite the rest of the doc.
+      if (file) {
+        return this.updateTemplateImage(existing, normalized, fields, file);
+      }
+
       const currentContent = JSON.parse(JSON.stringify(existing.content || {})) as ITemplateContent;
       const patch = assertAndClampContent(parseTemplateContent(fields.content), currentContent);
       const content: ITemplateContent = { ...currentContent, ...patch };
@@ -142,90 +147,106 @@ export default class TemplateService implements ITemplateService {
         );
       }
 
-      const payload: {
-        content: ITemplateContent;
-        images?: { slot: string; url: string; publicId: string }[];
-      } = { content };
-
-      if (file) {
-        const uploaded = await uploadTemplateImage(file);
-        const slot = String(fields.imageSlot || "hero").trim() || "hero";
-
-        if (slot === "gallery") {
-          const index = Number(fields.galleryIndex);
-          const items = [...(content.galleryItems || [])];
-
-          if (Number.isInteger(index) && index >= 0 && index < items.length) {
-            const previous = items[index];
-            items[index] = {
-              ...items[index],
-              url: uploaded.url,
-              publicId: uploaded.publicId,
-            };
-            payload.content = { ...content, galleryItems: items };
-            if (previous?.publicId && previous.publicId !== uploaded.publicId) {
-              await deleteCloudinaryImage(previous.publicId);
-            }
-          }
-        } else if (slot === "loveStory") {
-          const index = Number(fields.loveStoryIndex);
-          const items = [...(content.loveStoryItems || [])];
-
-          if (Number.isInteger(index) && index >= 0 && index < items.length) {
-            const previous = items[index];
-            items[index] = {
-              ...items[index],
-              url: uploaded.url,
-              publicId: uploaded.publicId,
-            };
-            payload.content = { ...content, loveStoryItems: items };
-            if (previous?.publicId && previous.publicId !== uploaded.publicId) {
-              await deleteCloudinaryImage(previous.publicId);
-            }
-          }
-        } else if (slot === "program") {
-          const index = Number(fields.programIndex);
-          const items = [...(content.programItems || [])];
-
-          if (Number.isInteger(index) && index >= 0 && index < items.length) {
-            items[index] = {
-              ...items[index],
-              url: uploaded.url,
-              publicId: uploaded.publicId,
-            };
-            payload.content = { ...content, programItems: items };
-          }
-        } else {
-          const current = (existing.images || []).map((image) => ({
-            slot: image.slot,
-            url: image.url,
-            publicId: image.publicId,
-          }));
-          const previous = findTemplateImage(current, slot);
-          payload.images = upsertTemplateImage(current, slot, uploaded.url, uploaded.publicId);
-          if (previous?.publicId && previous.publicId !== uploaded.publicId) {
-            await deleteCloudinaryImage(previous.publicId);
-          }
-        }
-      }
-
       if (patch.programItems) {
-        for (const id of droppedProgramPhotoIds(payload.content.programItems, currentContent.programItems)) {
+        for (const id of droppedProgramPhotoIds(content.programItems, currentContent.programItems)) {
           if (isManagedCloudinaryId(id)) {
             await deleteCloudinaryImage(id);
           }
         }
       }
 
-      payload.content = compactTemplateContent(
-        payload.content,
-        contentFamilyFromCategory(categoryNameFrom(existing))
-      ) as ITemplateContent;
+      const payload = {
+        content: compactTemplateContent(
+          content,
+          contentFamilyFromCategory(categoryNameFrom(existing))
+        ) as ITemplateContent,
+      };
 
       const template = await this.templateRepository.updateBySlug(normalized, payload);
       const [json] = template ? await this.withThemes([template]) : [];
       return json;
     });
+  }
+
+  private fieldString(fields: Record<string, unknown>, key: string): string {
+    const raw = fields[key];
+    if (Array.isArray(raw)) {
+      return String(raw[0] ?? "").trim();
+    }
+    return String(raw ?? "").trim();
+  }
+
+  private async uploadOrThrow(file: NonNullable<Request["file"]>) {
+    try {
+      return await uploadTemplateImage(file);
+    } catch (error) {
+      const message =
+        error && typeof error === "object" && "message" in error
+          ? String((error as { message: unknown }).message || "")
+          : "";
+      const friendly =
+        /file size too large/i.test(message)
+          ? "Photo is too large for upload (max 10MB). Try a smaller image."
+          : message;
+      console.error("[template.upload]", friendly || error);
+      throw new BadRequestError(friendly || "Could not upload image to storage");
+    }
+  }
+
+  /** Upload one photo and atomically write only that slot / content index. */
+  private async updateTemplateImage(
+    existing: ITemplate,
+    slug: string,
+    fields: Record<string, unknown>,
+    file: NonNullable<Request["file"]>
+  ) {
+    const uploaded = await this.uploadOrThrow(file);
+    const slot = this.fieldString(fields, "imageSlot") || "hero";
+    const content = (existing.content || {}) as ITemplateContent;
+
+    let previousPublicId = "";
+    let template: ITemplate | null = null;
+
+    if (slot === "gallery" || slot === "loveStory" || slot === "program") {
+      const collection =
+        slot === "gallery" ? "galleryItems" : slot === "loveStory" ? "loveStoryItems" : "programItems";
+      const indexField =
+        slot === "gallery" ? "galleryIndex" : slot === "loveStory" ? "loveStoryIndex" : "programIndex";
+      const index = Number(this.fieldString(fields, indexField));
+      const items = (content[collection] || []) as { url?: string; publicId?: string }[];
+
+      if (!Number.isInteger(index) || index < 0 || index >= items.length) {
+        throw new BadRequestError(`Invalid ${slot} image index`);
+      }
+
+      previousPublicId = items[index]?.publicId || "";
+      template = await this.templateRepository.patchContentItemImage(
+        slug,
+        collection,
+        index,
+        uploaded.url,
+        uploaded.publicId
+      );
+    } else {
+      previousPublicId = findTemplateImage(existing.images || [], slot)?.publicId || "";
+      template = await this.templateRepository.patchImageSlot(
+        slug,
+        slot,
+        uploaded.url,
+        uploaded.publicId
+      );
+    }
+
+    if (!template) {
+      throw new BadRequestError("Could not save image to template");
+    }
+
+    if (previousPublicId && previousPublicId !== uploaded.publicId && isManagedCloudinaryId(previousPublicId)) {
+      await deleteCloudinaryImage(previousPublicId);
+    }
+
+    const [json] = await this.withThemes([template]);
+    return json;
   }
 
   async selectTheme(slug: string, body: unknown) {

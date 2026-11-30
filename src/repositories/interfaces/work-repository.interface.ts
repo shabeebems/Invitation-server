@@ -40,6 +40,21 @@ export default interface IWorkRepository {
   slugExists(slug: string): Promise<boolean>;
   create(data: WorkInput): Promise<IWork>;
   updateBySlug(slug: string, data: WorkUpdate): Promise<IWork | null>;
+  /** Atomically set one top-level image slot without replacing the whole images array. */
+  patchImageSlot(
+    slug: string,
+    slot: string,
+    url: string,
+    publicId: string
+  ): Promise<IWork | null>;
+  /** Atomically set url/publicId on one gallery / loveStory / program item. */
+  patchContentItemImage(
+    slug: string,
+    collection: "galleryItems" | "loveStoryItems" | "programItems",
+    index: number,
+    url: string,
+    publicId: string
+  ): Promise<IWork | null>;
   updateSelectedTheme(id: string, selectedThemeId: string): Promise<IWork | null>;
   /** Atomically marks the "invitation is live" email as owned by the caller; false if already sent or claimed. */
   claimPublishedNotice(id: string): Promise<boolean>;

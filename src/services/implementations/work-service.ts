@@ -17,9 +17,7 @@ import {
 import {
   deleteCloudinaryImage,
   isWorkCloudinaryId,
-  uploadImageFromUrl,
   uploadWorkImage,
-  WORK_IMAGE_FOLDER,
 } from "../../config/cloudinary";
 import TYPES from "../../constants/types";
 import { toWorkJson } from "../../mappers/work.mapper";
@@ -32,7 +30,6 @@ import {
   findTemplateImage,
   isListingImageSlot,
   restoreProgramPhotos,
-  upsertTemplateImage,
 } from "../../models/template.model";
 import { IWork } from "../../models/work.model";
 import type ICategoryRepository from "../../repositories/interfaces/category-repository.interface";
@@ -300,6 +297,12 @@ export default class WorkService implements IWorkService {
       this.assertCanMutate(existing, actor);
 
       const fields = requestBody(body);
+
+      // Image upload: patch only that slot/index — never overwrite the rest of the doc.
+      if (file) {
+        return this.updateWorkImage(existing, normalized, fields, file);
+      }
+
       const currentContent = JSON.parse(JSON.stringify(existing.content || {})) as ITemplateContent;
       const patch = assertAndClampContent(parseTemplateContent(fields.content), currentContent);
       const content: ITemplateContent = { ...currentContent, ...patch };
@@ -364,88 +367,100 @@ export default class WorkService implements IWorkService {
         );
       }
 
-      const payload: {
-        content: ITemplateContent;
-        images?: { slot: string; url: string; publicId: string }[];
-      } = { content };
-
-      if (file) {
-        const uploaded = await uploadWorkImage(file);
-        const slot = String(fields.imageSlot || "hero").trim() || "hero";
-
-        if (slot === "gallery") {
-          const index = Number(fields.galleryIndex);
-          const items = [...(content.galleryItems || [])];
-
-          if (Number.isInteger(index) && index >= 0 && index < items.length) {
-            const previous = items[index];
-            items[index] = {
-              ...items[index],
-              url: uploaded.url,
-              publicId: uploaded.publicId,
-            };
-            payload.content = { ...content, galleryItems: items };
-            if (previous?.publicId && previous.publicId !== uploaded.publicId) {
-              await this.deleteWorkAsset(previous.publicId);
-            }
-          }
-        } else if (slot === "loveStory") {
-          const index = Number(fields.loveStoryIndex);
-          const items = [...(content.loveStoryItems || [])];
-
-          if (Number.isInteger(index) && index >= 0 && index < items.length) {
-            const previous = items[index];
-            items[index] = {
-              ...items[index],
-              url: uploaded.url,
-              publicId: uploaded.publicId,
-            };
-            payload.content = { ...content, loveStoryItems: items };
-            if (previous?.publicId && previous.publicId !== uploaded.publicId) {
-              await this.deleteWorkAsset(previous.publicId);
-            }
-          }
-        } else if (slot === "program") {
-          const index = Number(fields.programIndex);
-          const items = [...(content.programItems || [])];
-
-          if (Number.isInteger(index) && index >= 0 && index < items.length) {
-            items[index] = {
-              ...items[index],
-              url: uploaded.url,
-              publicId: uploaded.publicId,
-            };
-            payload.content = { ...content, programItems: items };
-          }
-        } else {
-          const current = (existing.images || []).map((image) => ({
-            slot: image.slot,
-            url: image.url,
-            publicId: image.publicId,
-          }));
-          const previous = findTemplateImage(current, slot);
-          payload.images = upsertTemplateImage(current, slot, uploaded.url, uploaded.publicId);
-          if (previous?.publicId && previous.publicId !== uploaded.publicId) {
-            await this.deleteWorkAsset(previous.publicId);
-          }
-        }
-      }
-
       if (patch.programItems) {
-        for (const id of droppedProgramPhotoIds(payload.content.programItems, currentContent.programItems)) {
+        for (const id of droppedProgramPhotoIds(content.programItems, currentContent.programItems)) {
           await this.deleteWorkAsset(id);
         }
       }
 
-      payload.content = compactTemplateContent(
-        payload.content,
-        contentFamilyFromCategory(categoryNameFrom(existing))
-      ) as ITemplateContent;
+      const payload = {
+        content: compactTemplateContent(
+          content,
+          contentFamilyFromCategory(categoryNameFrom(existing))
+        ) as ITemplateContent,
+      };
 
       const work = await this.workRepository.updateBySlug(normalized, payload);
       const [json] = work ? await this.withThemes([work]) : [];
       return json;
     });
+  }
+
+  private fieldString(fields: Record<string, unknown>, key: string): string {
+    const raw = fields[key];
+    if (Array.isArray(raw)) {
+      return String(raw[0] ?? "").trim();
+    }
+    return String(raw ?? "").trim();
+  }
+
+  private async uploadOrThrow(file: NonNullable<Request["file"]>) {
+    try {
+      return await uploadWorkImage(file);
+    } catch (error) {
+      const message =
+        error && typeof error === "object" && "message" in error
+          ? String((error as { message: unknown }).message || "")
+          : "";
+      // Cloudinary Free plan: max 10MB / 25MP — surface that clearly.
+      const friendly =
+        /file size too large/i.test(message)
+          ? "Photo is too large for upload (max 10MB). Try a smaller image."
+          : message;
+      console.error("[work.upload]", friendly || error);
+      throw new BadRequestError(friendly || "Could not upload image to storage");
+    }
+  }
+
+  /** Upload one photo and atomically write only that slot / content index. */
+  private async updateWorkImage(
+    existing: IWork,
+    slug: string,
+    fields: Record<string, unknown>,
+    file: NonNullable<Request["file"]>
+  ) {
+    const uploaded = await this.uploadOrThrow(file);
+    const slot = this.fieldString(fields, "imageSlot") || "hero";
+    const content = (existing.content || {}) as ITemplateContent;
+
+    let previousPublicId = "";
+    let work: IWork | null = null;
+
+    if (slot === "gallery" || slot === "loveStory" || slot === "program") {
+      const collection =
+        slot === "gallery" ? "galleryItems" : slot === "loveStory" ? "loveStoryItems" : "programItems";
+      const indexField =
+        slot === "gallery" ? "galleryIndex" : slot === "loveStory" ? "loveStoryIndex" : "programIndex";
+      const index = Number(this.fieldString(fields, indexField));
+      const items = (content[collection] || []) as { url?: string; publicId?: string }[];
+
+      if (!Number.isInteger(index) || index < 0 || index >= items.length) {
+        throw new BadRequestError(`Invalid ${slot} image index`);
+      }
+
+      previousPublicId = items[index]?.publicId || "";
+      work = await this.workRepository.patchContentItemImage(
+        slug,
+        collection,
+        index,
+        uploaded.url,
+        uploaded.publicId
+      );
+    } else {
+      previousPublicId = findTemplateImage(existing.images || [], slot)?.publicId || "";
+      work = await this.workRepository.patchImageSlot(slug, slot, uploaded.url, uploaded.publicId);
+    }
+
+    if (!work) {
+      throw new BadRequestError("Could not save image to invitation");
+    }
+
+    if (previousPublicId && previousPublicId !== uploaded.publicId) {
+      await this.deleteWorkAsset(previousPublicId);
+    }
+
+    const [json] = await this.withThemes([work]);
+    return json;
   }
 
   async selectTheme(slug: string, body: unknown, actor: WorkActor) {
@@ -523,55 +538,44 @@ export default class WorkService implements IWorkService {
     return String(ref || "");
   }
 
-  private async cloneImage(url: string, publicId: string) {
-    if (!url) {
-      return { url: "", publicId: "" };
-    }
-
-    try {
-      return await uploadImageFromUrl(url, WORK_IMAGE_FOLDER);
-    } catch {
-      return { url, publicId: isWorkCloudinaryId(publicId) ? publicId : "" };
-    }
-  }
-
-  private async snapshotFromTemplate(template: ITemplate) {
-    const images = await Promise.all(
-      (template.images || [])
-        .filter((image) => !isListingImageSlot(image.slot))
-        .map(async (image) => {
-          const cloned = await this.cloneImage(image.url, image.publicId);
-          return {
-            slot: image.slot,
-            url: cloned.url,
-            publicId: cloned.publicId,
-          };
-        })
-    );
+  /**
+   * Copy template media by reference (same Cloudinary URL/publicId).
+   * New Cloudinary uploads only happen when the user replaces a photo on the work.
+   * deleteWorkAsset already skips non-work publicIds, so shared template assets stay safe.
+   */
+  private snapshotFromTemplate(template: ITemplate) {
+    const images = (template.images || [])
+      .filter((image) => !isListingImageSlot(image.slot))
+      .map((image) => ({
+        slot: image.slot,
+        url: image.url || "",
+        publicId: image.publicId || "",
+      }));
 
     const content = JSON.parse(JSON.stringify(template.content || {})) as ITemplateContent;
 
     if (Array.isArray(content.galleryItems)) {
-      content.galleryItems = await Promise.all(
-        content.galleryItems.map(async (item) => {
-          const cloned = await this.cloneImage(item.url, item.publicId);
-          return {
-            ...item,
-            url: cloned.url,
-            publicId: cloned.publicId,
-          };
-        })
-      );
+      content.galleryItems = content.galleryItems.map((item) => ({
+        ...item,
+        url: item.url || "",
+        publicId: item.publicId || "",
+      }));
     }
 
     if (Array.isArray(content.programItems)) {
-      content.programItems = await Promise.all(
-        content.programItems.map(async (item) => {
-          if (!item.url) return item;
-          const cloned = await this.cloneImage(item.url, item.publicId || "");
-          return { ...item, url: cloned.url, publicId: cloned.publicId };
-        })
+      content.programItems = content.programItems.map((item) =>
+        item.url
+          ? { ...item, url: item.url, publicId: item.publicId || "" }
+          : item
       );
+    }
+
+    if (Array.isArray(content.loveStoryItems)) {
+      content.loveStoryItems = content.loveStoryItems.map((item) => ({
+        ...item,
+        url: item.url || "",
+        publicId: item.publicId || "",
+      }));
     }
 
     return { images, content };

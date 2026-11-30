@@ -12,23 +12,35 @@ function startsWith(buffer: Buffer, signature: Buffer, offset = 0): boolean {
   return signature.compare(buffer, offset, offset + signature.length) === 0;
 }
 
-/** True when the buffer looks like JPEG, PNG, GIF, or WebP (not SVG / HTML). */
+function isRasterImage(buffer: Buffer): boolean {
+  if (startsWith(buffer, JPEG) || startsWith(buffer, PNG) || startsWith(buffer, GIF87) || startsWith(buffer, GIF89)) {
+    return true;
+  }
+  // WebP: RIFF....WEBP
+  return startsWith(buffer, RIFF) && startsWith(buffer, WEBP, 8);
+}
+
+/**
+ * True when the buffer is JPEG, PNG, GIF, or WebP.
+ * Magic bytes are checked first — never scan binary image bytes as UTF-8 for
+ * "<svg"/"<html" (that false-rejects real PNGs whose compressed data matches).
+ */
 export function isAllowedImageBuffer(buffer: Buffer | undefined): boolean {
   if (!buffer || buffer.length < 12) {
     return false;
   }
 
-  const head = buffer.subarray(0, Math.min(buffer.length, 512)).toString("utf8").toLowerCase();
+  if (isRasterImage(buffer)) {
+    return true;
+  }
+
+  // Reject disguised SVG/HTML only when it is not already a raster image.
+  const head = buffer.subarray(0, Math.min(buffer.length, 256)).toString("utf8").toLowerCase();
   if (head.includes("<svg") || head.includes("<?xml") || head.includes("<!doctype html") || head.includes("<html")) {
     return false;
   }
 
-  if (startsWith(buffer, JPEG) || startsWith(buffer, PNG) || startsWith(buffer, GIF87) || startsWith(buffer, GIF89)) {
-    return true;
-  }
-
-  // WebP: RIFF....WEBP
-  return startsWith(buffer, RIFF) && startsWith(buffer, WEBP, 8);
+  return false;
 }
 
 const BLOCKED_EXTENSIONS = new Set([".svg", ".svgz", ".xml", ".html", ".htm"]);

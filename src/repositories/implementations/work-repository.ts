@@ -87,6 +87,50 @@ export default class WorkRepository implements IWorkRepository {
     ).populate([...populatePaths]);
   }
 
+  async patchImageSlot(
+    slug: string,
+    slot: string,
+    url: string,
+    publicId: string
+  ): Promise<IWork | null> {
+    const normalized = slug.toLowerCase();
+    const updated = await WorkModel.findOneAndUpdate(
+      { slug: normalized, "images.slot": slot },
+      { $set: { "images.$.url": url, "images.$.publicId": publicId } },
+      { new: true, runValidators: true }
+    ).populate([...populatePaths]);
+
+    if (updated) {
+      return updated;
+    }
+
+    return WorkModel.findOneAndUpdate(
+      { slug: normalized },
+      { $push: { images: { slot, url, publicId } } },
+      { new: true, runValidators: true }
+    ).populate([...populatePaths]);
+  }
+
+  async patchContentItemImage(
+    slug: string,
+    collection: "galleryItems" | "loveStoryItems" | "programItems",
+    index: number,
+    url: string,
+    publicId: string
+  ): Promise<IWork | null> {
+    const path = `content.${collection}.${index}`;
+    return WorkModel.findOneAndUpdate(
+      { slug: slug.toLowerCase(), [path]: { $exists: true } },
+      {
+        $set: {
+          [`${path}.url`]: url,
+          [`${path}.publicId`]: publicId,
+        },
+      },
+      { new: true, runValidators: true }
+    ).populate([...populatePaths]);
+  }
+
   async updateSelectedTheme(id: string, selectedThemeId: string): Promise<IWork | null> {
     return WorkModel.findByIdAndUpdate(
       id,

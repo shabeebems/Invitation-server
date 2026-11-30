@@ -28,5 +28,20 @@ export default interface ITemplateRepository {
   create(data: TemplateInput): Promise<ITemplate>;
   upsertBySlug(data: TemplateInput): Promise<ITemplate>;
   updateBySlug(slug: string, data: TemplateUpdate): Promise<ITemplate | null>;
+  /** Atomically set one top-level image slot without replacing the whole images array. */
+  patchImageSlot(
+    slug: string,
+    slot: string,
+    url: string,
+    publicId: string
+  ): Promise<ITemplate | null>;
+  /** Atomically set url/publicId on one gallery / loveStory / program item. */
+  patchContentItemImage(
+    slug: string,
+    collection: "galleryItems" | "loveStoryItems" | "programItems",
+    index: number,
+    url: string,
+    publicId: string
+  ): Promise<ITemplate | null>;
   updateSelectedTheme(id: string, selectedThemeId: string): Promise<ITemplate | null>;
 }
