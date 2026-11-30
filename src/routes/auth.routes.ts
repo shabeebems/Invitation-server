@@ -27,7 +27,7 @@ authRouter.post("/logout", asyncHandler((req, res) => auth.logout(req, res)));
 authRouter.get("/me", asyncHandler((req, res) => auth.me(req, res)));
 authRouter.post(
   "/forgot-password",
-  rateLimit("forgot", 5, hour),
+  rateLimit("forgot", 10, hour),
   asyncHandler((req, res) => security.forgotPassword(req, res))
 );
 authRouter.post(
