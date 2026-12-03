@@ -7,6 +7,7 @@ import {
   setAuthCookies,
 } from "../../common/http/auth-cookies";
 import { requestMeta } from "../../common/http/request-meta";
+import { REFRESH_ALREADY_ROTATED } from "../../services/auth/refresh-decision";
 import { UnauthorizedError } from "../../common/errors";
 import TYPES from "../../constants/types";
 import type IAuthService from "../../services/interfaces/auth-service.interface";
@@ -52,6 +53,13 @@ export default class AuthController implements IAuthController {
       res.status(200).json({ success: true, user: session.user });
     } catch (error) {
       if (error instanceof UnauthorizedError) {
+        // Another tab/request just rotated this token and its new cookies are already set.
+        // Clearing here would log the user out, so tell the client to re-read /me instead.
+        if (error.message === REFRESH_ALREADY_ROTATED) {
+          res.status(200).json({ success: false, retry: true });
+          return;
+        }
+
         clearAuthCookies(res);
         res.status(200).json({ success: false });
         return;

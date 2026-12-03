@@ -92,10 +92,23 @@ function useSharedStore(): boolean {
  * Fixed-window rate limit.
  * Uses MongoDB when connected (shared across API instances); otherwise in-memory.
  * Keys by authenticated userId when present, else client IP (requires trust proxy).
+ * Pass `subjectOf` to key by something else (e.g. the account being logged into);
+ * returning undefined skips this limiter for that request.
  */
-export function rateLimit(name: string, limit: number, windowMs: number): RequestHandler {
+export function rateLimit(
+  name: string,
+  limit: number,
+  windowMs: number,
+  subjectOf?: (req: Request, res: Response) => string | undefined
+): RequestHandler {
   return (req, res, next) => {
-    const key = `${name}:${clientKey(req, res)}`;
+    const subject = subjectOf ? subjectOf(req, res) : clientKey(req, res);
+    if (!subject) {
+      next();
+      return;
+    }
+
+    const key = `${name}:${subject}`;
 
     void (async () => {
       try {

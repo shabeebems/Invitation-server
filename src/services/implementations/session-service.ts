@@ -9,7 +9,7 @@ import IUserRepository from "../../repositories/interfaces/user-repository.inter
 import { AuthSession, AuthUser } from "../interfaces/auth-service.interface";
 import ISessionService, { SessionView } from "../interfaces/session-service.interface";
 import ITokenService from "../interfaces/token-service.interface";
-import { classifyRefreshMiss } from "../auth/refresh-decision";
+import { REFRESH_ALREADY_ROTATED, classifyRefreshMiss } from "../auth/refresh-decision";
 
 const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -110,7 +110,7 @@ export default class SessionService implements ISessionService {
       }
 
       throw new UnauthorizedError(
-        decision === "grace" ? "Refresh already rotated" : "Refresh token is invalid"
+        decision === "grace" ? REFRESH_ALREADY_ROTATED : "Refresh token is invalid"
       );
     }
 
