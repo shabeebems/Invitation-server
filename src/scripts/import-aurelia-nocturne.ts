@@ -12,35 +12,6 @@ runImport("Aurelia Nocturne", async () => {
   const existing = await templateRepository.findBySlug("aurelia-nocturne");
   const existingStory = existing?.content?.loveStoryItems || [];
   const existingGallery = existing?.content?.galleryItems || [];
-  const existingProgram = existing?.content?.programItems || [];
-
-  const venueMapsUrl = "https://www.google.com/maps/search/?api=1&query=Villa+Aurelia+Lake+Como+Italy";
-  const programMeta = [
-    {
-      title: "The Ceremony",
-      time: "4:30 PM",
-      description:
-        "Vows beneath the cypress terrace, as the afternoon light softens over the lake.",
-      mapsUrl: venueMapsUrl,
-    },
-    {
-      title: "The Reception",
-      time: "6:30 PM",
-      description: "Dinner, drinks and dancing beneath the stars in the villa gardens.",
-      mapsUrl: venueMapsUrl,
-    },
-  ] as const;
-
-  const programItems = programMeta.map((item, index) => {
-    const prev = existingProgram[index];
-    return {
-      title: prev?.title || item.title,
-      time: prev?.time || item.time,
-      description: prev?.description || item.description,
-      mapsUrl: prev?.mapsUrl ?? item.mapsUrl,
-    };
-  });
-
   const storyMeta = [
     {
       date: "2019",
@@ -99,7 +70,7 @@ runImport("Aurelia Nocturne", async () => {
     slug: "aurelia-nocturne",
     name: "Aurelia Nocturne",
     description:
-      "Cinematic midnight navy and champagne wedding with seal gate, landscape hero, staggered couple portraits, horizontal story frames, journey timeline, ivory venue cards, countdown, and editable dress code palette.",
+      "Cinematic midnight navy and champagne wedding with seal gate, landscape hero, staggered couple portraits, horizontal story frames, journey timeline, countdown, and editable dress code palette.",
     categoryId: wedding._id,
     isActive: true,
     content: {
@@ -114,13 +85,9 @@ runImport("Aurelia Nocturne", async () => {
       day: "18",
       monthYear: "July 2027",
       time: "At 4:30 PM",
-      venueName: "Villa Aurelia",
       venueCity: "Lake Como, Italy",
       venueLabel: "Dress code",
       addressFull: "Villa Aurelia, Lake Como, Italy",
-      mapsUrl: "https://www.google.com/maps/search/?api=1&query=Lake+Como+Italy",
-      googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Lake+Como+Italy",
-      getDirectionsLabel: "View location",
       meetCoupleTitle: "The couple",
       storyTitle: "Two stories. One beautiful beginning.",
       meetCoupleLayout: "staggered-duo",
@@ -137,10 +104,6 @@ runImport("Aurelia Nocturne", async () => {
       presenceLine: "How we got here",
       loveStoryLayout: "journey-timeline",
       loveStoryItems,
-      programTitle: "The celebration",
-      programIntro: "Two moments. One unforgettable day.",
-      programItems,
-      locationLayout: "ivory-cards",
       amenityThreeLabel: "The countdown",
       countdownHeading: "Until we say I do",
       countdownLiveLabel: "We're married!",
@@ -164,7 +127,6 @@ runImport("Aurelia Nocturne", async () => {
         "couple",
         "gallery",
         "story",
-        "venue",
         "countdown",
         "dress",
         "final",
@@ -200,5 +162,5 @@ runImport("Aurelia Nocturne", async () => {
   if (removedThemes.deletedCount) {
     console.log(`Removed extra themes: ${removedThemes.deletedCount}`);
   }
-  console.log(`Milestones: ${loveStoryItems.length}; frames: ${galleryItems.length}; venue events: ${programItems.length}`);
+  console.log(`Milestones: ${loveStoryItems.length}; frames: ${galleryItems.length}`);
 });

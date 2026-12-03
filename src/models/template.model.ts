@@ -5,7 +5,6 @@ export interface IProgramItem {
   time: string;
   title: string;
   description: string;
-  mapsUrl?: string;
   url?: string;
   publicId?: string;
 }
@@ -25,13 +24,6 @@ export interface ILoveStoryItem {
   title: string;
   url: string;
   publicId: string;
-}
-
-export interface ILocationItem {
-  label: string;
-  title: string;
-  address: string;
-  mapsUrl: string;
 }
 
 export interface ITemplateContent {
@@ -139,7 +131,6 @@ export interface ITemplateContent {
   countdownSubtitle: string;
   loveStoryLayout: string;
   loveStoryItems: ILoveStoryItem[];
-  locationItems: ILocationItem[];
   /** Venue amenity rows (Velvet Heritage and similar). */
   amenityOneLabel: string;
   amenityOneDetail: string;
@@ -159,7 +150,7 @@ export interface ITemplateContent {
 
 export type TemplateContentTextKey = Exclude<
   keyof ITemplateContent,
-  "programItems" | "galleryItems" | "loveStoryItems" | "locationItems" | "enabledSections"
+  "programItems" | "galleryItems" | "loveStoryItems" | "enabledSections"
 >;
 export type TemplateContentFamily = "wedding" | "housewarming" | "shared";
 
@@ -357,7 +348,11 @@ export function compactTemplateContent(
   }
 
   if (Array.isArray(source.programItems)) {
-    next.programItems = source.programItems;
+    // Per-item map links were removed; a template has one map link (content.mapsUrl).
+    next.programItems = source.programItems.map((item) => {
+      const { mapsUrl: _legacyMapsUrl, ...rest } = item as IProgramItem & { mapsUrl?: string };
+      return rest;
+    });
   }
 
   if (family !== "housewarming" && Array.isArray(source.galleryItems)) {
@@ -366,10 +361,6 @@ export function compactTemplateContent(
 
   if (Array.isArray(source.loveStoryItems)) {
     next.loveStoryItems = source.loveStoryItems;
-  }
-
-  if (Array.isArray(source.locationItems)) {
-    next.locationItems = source.locationItems;
   }
 
   if (Array.isArray(source.enabledSections)) {
@@ -477,7 +468,6 @@ const programItemSchema = new Schema<IProgramItem>(
     time: { type: String, default: "" },
     title: { type: String, default: "" },
     description: { type: String, default: "" },
-    mapsUrl: { type: String },
     url: { type: String },
     publicId: { type: String },
   },
@@ -507,23 +497,12 @@ const loveStoryItemSchema = new Schema<ILoveStoryItem>(
   { _id: false }
 );
 
-const locationItemSchema = new Schema<ILocationItem>(
-  {
-    label: { type: String, default: "" },
-    title: { type: String, default: "" },
-    address: { type: String, default: "" },
-    mapsUrl: { type: String, default: "" },
-  },
-  { _id: false }
-);
-
 export const templateContentSchema = new Schema<ITemplateContent>(
   {
     ...contentFields,
     programItems: { type: [programItemSchema] },
     galleryItems: { type: [galleryItemSchema] },
     loveStoryItems: { type: [loveStoryItemSchema] },
-    locationItems: { type: [locationItemSchema] },
     enabledSections: { type: [String], default: undefined },
   },
   { _id: false }

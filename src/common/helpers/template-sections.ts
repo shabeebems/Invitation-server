@@ -68,7 +68,6 @@ export const AURELIA_SECTIONS: SectionDef[] = [
   { id: "couple", label: "The Couple" },
   { id: "gallery", label: "Story Frames" },
   { id: "story", label: "Journey" },
-  { id: "venue", label: "Venue" },
   { id: "countdown", label: "Countdown" },
   { id: "dress", label: "Dress Code" },
   { id: "final", label: "Closing" },
@@ -124,9 +123,7 @@ export function resolveEnabledSections(
       ? saved.map((id) => (id === "travel" ? "location" : id))
       : family === "ruby"
         ? saved.map((id) => (id === "rsvp" ? "gallery" : id))
-        : family === "aurelia"
-          ? saved.map((id) => (id === "events" ? "venue" : id))
-          : saved;
+        : saved;
   const enabled = new Set(remapped.filter((id) => allowed.has(id)));
   for (const section of catalog) {
     if (section.required) {

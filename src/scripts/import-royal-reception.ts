@@ -130,27 +130,6 @@ runImport("Royal Reception", async () => {
       destinationLabel: "Destination",
       googleMapsUrl:
         "https://www.google.com/maps/search/?api=1&query=Grand%20Palace%20Auditorium%20Kozhikode",
-      locationItems: [
-        {
-          label: "Nikah",
-          title: "Grand Palace — Main Hall",
-          address: "Grand Palace, Kozhikode, Kerala",
-          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Grand%20Palace%20Kozhikode",
-        },
-        {
-          label: "Reception",
-          title: "Grand Palace — Auditorium",
-          address: "Grand Palace Auditorium, Kozhikode, Kerala",
-          mapsUrl:
-            "https://www.google.com/maps/search/?api=1&query=Grand%20Palace%20Auditorium%20Kozhikode",
-        },
-        {
-          label: "Walima",
-          title: "Grand Palace — Banquet Lawn",
-          address: "Grand Palace Grounds, Kozhikode, Kerala",
-          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Grand%20Palace%20Kozhikode%20Kerala",
-        },
-      ],
       shareText:
         "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\n\nYou're invited to the wedding reception of Ibrahim & Aisha\nHosted by the family of Mr. Abdul Rahman & Mrs. Amina\nFriday, 25 December 2026 · 11:00 AM\nGrand Palace — Auditorium, Kozhikode\n\nPlease join us with your duas 🤲",
     },

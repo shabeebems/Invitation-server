@@ -1,6 +1,5 @@
 import {
   IGalleryItem,
-  ILocationItem,
   ILoveStoryItem,
   IProgramItem,
   ITemplateContent,
@@ -38,7 +37,6 @@ export function parseTemplateContent(raw: unknown): Partial<ITemplateContent> {
         time: typeof row.time === "string" ? row.time : "",
         title: typeof row.title === "string" ? row.title : "",
         description: typeof row.description === "string" ? row.description : "",
-        ...(typeof row.mapsUrl === "string" ? { mapsUrl: row.mapsUrl } : {}),
         ...(typeof row.url === "string" && row.url && !row.url.startsWith("blob:")
           ? { url: row.url, publicId: typeof row.publicId === "string" ? row.publicId : "" }
           : typeof row.publicId === "string" && row.publicId
@@ -72,18 +70,6 @@ export function parseTemplateContent(raw: unknown): Partial<ITemplateContent> {
         url: typeof row.url === "string" && !row.url.startsWith("blob:") ? row.url : "",
         publicId: typeof row.publicId === "string" ? row.publicId : "",
       } satisfies ILoveStoryItem;
-    });
-  }
-
-  if (Array.isArray(source.locationItems)) {
-    content.locationItems = source.locationItems.map((item) => {
-      const row = item && typeof item === "object" ? (item as Record<string, unknown>) : {};
-      return {
-        label: typeof row.label === "string" ? row.label : "",
-        title: typeof row.title === "string" ? row.title : "",
-        address: typeof row.address === "string" ? row.address : "",
-        mapsUrl: typeof row.mapsUrl === "string" ? row.mapsUrl : "",
-      } satisfies ILocationItem;
     });
   }
 

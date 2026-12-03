@@ -1,5 +1,6 @@
 import { AuthSession, RequestMeta } from "./auth-service.interface";
+import { GoogleAuthInput } from "./google-identity.interface";
 
 export default interface IGoogleAuthService {
-  login(credential: string, meta: RequestMeta): Promise<AuthSession>;
+  login(input: GoogleAuthInput, meta: RequestMeta): Promise<AuthSession>;
 }

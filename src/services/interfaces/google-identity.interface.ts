@@ -1,3 +1,8 @@
+export type GoogleAuthInput = {
+  credential?: string;
+  code?: string;
+};
+
 export type GoogleIdentity = {
   providerAccountId: string;
   email: string;
@@ -6,5 +11,5 @@ export type GoogleIdentity = {
 };
 
 export default interface IGoogleIdentityProvider {
-  verify(credential: string): Promise<GoogleIdentity>;
+  verify(input: GoogleAuthInput): Promise<GoogleIdentity>;
 }

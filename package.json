@@ -24,7 +24,8 @@
     "cleanup:royal-themes": "tsx src/scripts/cleanup-royal-themes.ts",
     "cleanup:royal-content": "tsx src/scripts/cleanup-royal-content.ts",
     "cleanup:royal": "tsx src/scripts/cleanup-royal-themes.ts && tsx src/scripts/cleanup-royal-content.ts",
-    "cleanup:maps-legacy": "tsx src/scripts/cleanup-maps-legacy.ts"
+    "cleanup:maps-legacy": "tsx src/scripts/cleanup-maps-legacy.ts",
+    "cleanup:single-map": "tsx src/scripts/cleanup-single-map.ts"
   },
   "keywords": [],
   "author": "",

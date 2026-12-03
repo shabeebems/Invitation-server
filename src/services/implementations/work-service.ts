@@ -348,15 +348,6 @@ export default class WorkService implements IWorkService {
         }
       }
 
-      if (patch.locationItems) {
-        content.locationItems = patch.locationItems.map((item) => ({
-          label: item.label || "",
-          title: item.title || "",
-          address: item.address || "",
-          mapsUrl: item.mapsUrl || "",
-        }));
-      }
-
       if (Array.isArray(patch.enabledSections)) {
         const template = existing.templateId
           ? await this.templateRepository.findById(this.idOf(existing.templateId))

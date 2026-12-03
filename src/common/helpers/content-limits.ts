@@ -1,6 +1,5 @@
 import type {
   IGalleryItem,
-  ILocationItem,
   ILoveStoryItem,
   IProgramItem,
   ITemplateContent,
@@ -129,7 +128,6 @@ export const PROGRAM_ITEM_MAX = {
   time: 40,
   title: 80,
   description: 280,
-  mapsUrl: 500,
   url: 500,
   publicId: 200,
 } as const;
@@ -151,17 +149,9 @@ export const LOVE_STORY_ITEM_MAX = {
   publicId: 200,
 } as const;
 
-export const LOCATION_ITEM_MAX = {
-  label: 40,
-  title: 80,
-  address: 200,
-  mapsUrl: 500,
-} as const;
-
 export const MAX_PROGRAM_ITEMS = 16;
 export const MAX_GALLERY_ITEMS = 20;
 export const MAX_LOVE_STORY_ITEMS = 15;
-export const MAX_LOCATION_ITEMS = 8;
 
 export function maxForContentField(key: string): number {
   return CONTENT_FIELD_MAX[key as TemplateContentTextKey] ?? DEFAULT_CONTENT_MAX;
@@ -203,9 +193,6 @@ export function findContentLimitViolations(content: Partial<ITemplateContent>): 
         item.description.length,
         PROGRAM_ITEM_MAX.description
       );
-      if (item.mapsUrl) {
-        pushViolation(violations, `programItems[${index}].mapsUrl`, item.mapsUrl.length, PROGRAM_ITEM_MAX.mapsUrl);
-      }
     });
   }
 
@@ -235,18 +222,6 @@ export function findContentLimitViolations(content: Partial<ITemplateContent>): 
     });
   }
 
-  if (Array.isArray(content.locationItems)) {
-    if (content.locationItems.length > MAX_LOCATION_ITEMS) {
-      violations.push(`locationItems count (${content.locationItems.length}/${MAX_LOCATION_ITEMS})`);
-    }
-    content.locationItems.forEach((item, index) => {
-      pushViolation(violations, `locationItems[${index}].label`, item.label.length, LOCATION_ITEM_MAX.label);
-      pushViolation(violations, `locationItems[${index}].title`, item.title.length, LOCATION_ITEM_MAX.title);
-      pushViolation(violations, `locationItems[${index}].address`, item.address.length, LOCATION_ITEM_MAX.address);
-      pushViolation(violations, `locationItems[${index}].mapsUrl`, item.mapsUrl.length, LOCATION_ITEM_MAX.mapsUrl);
-    });
-  }
-
   return violations;
 }
 
@@ -266,9 +241,6 @@ export function clampTemplateContent(content: Partial<ITemplateContent>): Partia
         time: clampText(item.time || "", PROGRAM_ITEM_MAX.time),
         title: clampText(item.title || "", PROGRAM_ITEM_MAX.title),
         description: clampText(item.description || "", PROGRAM_ITEM_MAX.description),
-        ...(typeof item.mapsUrl === "string"
-          ? { mapsUrl: clampText(item.mapsUrl, PROGRAM_ITEM_MAX.mapsUrl) }
-          : {}),
         ...(item.url ? { url: clampText(item.url, PROGRAM_ITEM_MAX.url) } : {}),
         ...(item.publicId ? { publicId: clampText(item.publicId, PROGRAM_ITEM_MAX.publicId) } : {}),
       })
@@ -296,17 +268,6 @@ export function clampTemplateContent(content: Partial<ITemplateContent>): Partia
         title: clampText(item.title || "", LOVE_STORY_ITEM_MAX.title),
         url: clampText(item.url || "", LOVE_STORY_ITEM_MAX.url),
         publicId: clampText(item.publicId || "", LOVE_STORY_ITEM_MAX.publicId),
-      })
-    );
-  }
-
-  if (Array.isArray(next.locationItems)) {
-    next.locationItems = next.locationItems.slice(0, MAX_LOCATION_ITEMS).map(
-      (item): ILocationItem => ({
-        label: clampText(item.label || "", LOCATION_ITEM_MAX.label),
-        title: clampText(item.title || "", LOCATION_ITEM_MAX.title),
-        address: clampText(item.address || "", LOCATION_ITEM_MAX.address),
-        mapsUrl: clampText(item.mapsUrl || "", LOCATION_ITEM_MAX.mapsUrl),
       })
     );
   }

@@ -131,15 +131,6 @@ export default class TemplateService implements ITemplateService {
         }
       }
 
-      if (patch.locationItems) {
-        content.locationItems = patch.locationItems.map((item) => ({
-          label: item.label || "",
-          title: item.title || "",
-          address: item.address || "",
-          mapsUrl: item.mapsUrl || "",
-        }));
-      }
-
       if (Array.isArray(patch.enabledSections)) {
         content.enabledSections = clampEnabledSections(
           familyFromTemplateSlug(normalized),

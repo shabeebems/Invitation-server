@@ -4,7 +4,7 @@ import TYPES from "../../constants/types";
 import IUserRepository from "../../repositories/interfaces/user-repository.interface";
 import { AuthSession, RequestMeta } from "../interfaces/auth-service.interface";
 import IGoogleAuthService from "../interfaces/google-auth-service.interface";
-import IGoogleIdentityProvider from "../interfaces/google-identity.interface";
+import IGoogleIdentityProvider, { GoogleAuthInput } from "../interfaces/google-identity.interface";
 import INotificationService from "../interfaces/notification-service.interface";
 import ISessionService from "../interfaces/session-service.interface";
 
@@ -17,8 +17,8 @@ export default class GoogleAuthService implements IGoogleAuthService {
     @inject(TYPES.INotificationService) private readonly notifications: INotificationService
   ) {}
 
-  async login(credential: string, meta: RequestMeta): Promise<AuthSession> {
-    const identity = await this.google.verify(credential);
+  async login(input: GoogleAuthInput, meta: RequestMeta): Promise<AuthSession> {
+    const identity = await this.google.verify(input);
 
     if (!identity.emailVerified) {
       throw new UnauthorizedError("Google sign-in could not be verified");
