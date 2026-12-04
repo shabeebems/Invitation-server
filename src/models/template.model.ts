@@ -168,6 +168,12 @@ export const SHARED_CONTENT_KEYS: TemplateContentTextKey[] = [
   "shareText",
   "shareMessage",
   "ambianceEffect",
+  "galleryEyebrow",
+  "galleryTitle",
+  "galleryIntro",
+  "galleryCtaLabel",
+  "galleryLayout",
+  "viewPhotoLabel",
 ];
 
 export const WEDDING_ONLY_CONTENT_KEYS: TemplateContentTextKey[] = [
@@ -212,12 +218,6 @@ export const WEDDING_ONLY_CONTENT_KEYS: TemplateContentTextKey[] = [
   "loveStoryIntro",
   "countdownSubtitle",
   "loveStoryLayout",
-  "galleryEyebrow",
-  "galleryTitle",
-  "galleryIntro",
-  "galleryCtaLabel",
-  "galleryLayout",
-  "viewPhotoLabel",
   "amenityOneLabel",
   "amenityOneDetail",
   "amenityTwoLabel",
@@ -355,7 +355,7 @@ export function compactTemplateContent(
     });
   }
 
-  if (family !== "housewarming" && Array.isArray(source.galleryItems)) {
+  if (Array.isArray(source.galleryItems)) {
     next.galleryItems = source.galleryItems;
   }
 

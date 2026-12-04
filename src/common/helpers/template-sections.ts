@@ -27,6 +27,7 @@ export const HOUSE_SECTIONS: SectionDef[] = [
   { id: "hero", label: "Hero", required: true },
   { id: "countdown", label: "Countdown" },
   { id: "schedule", label: "Schedule" },
+  { id: "gallery", label: "Gallery" },
   { id: "location", label: "Location" },
   { id: "footer", label: "Footer" },
 ];
