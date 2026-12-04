@@ -1,3 +1,5 @@
+import { ThemeModel } from "../models/theme.model";
+import { WorkModel } from "../models/work.model";
 import {
   attachThemes,
   ensureCategory,
@@ -137,15 +139,31 @@ runImport("Velvet Heritage", async () => {
     },
   });
 
-  const [burgundy, champagne] = await attachThemes(
-    template,
-    ["Burgundy Velvet", "Champagne Ivory"],
-    0
+  const keepTitles = ["Burgundy Velvet", "Emerald Velvet"] as const;
+  const [burgundy, emerald] = await attachThemes(template, [...keepTitles], 0);
+
+  // Remove retired themes (e.g. "Champagne Ivory") from the database.
+  await ThemeModel.deleteMany({
+    templateId: template._id,
+    title: { $nin: [...keepTitles] },
+  });
+
+  const keepIds = new Set(
+    [burgundy, emerald].filter(Boolean).map((theme) => String(theme._id))
   );
+  if (burgundy) {
+    const works = await WorkModel.find({ templateId: template._id });
+    for (const work of works) {
+      const currentId = work.selectedThemeId ? String(work.selectedThemeId) : "";
+      if (!currentId || !keepIds.has(currentId)) {
+        await WorkModel.findByIdAndUpdate(work._id, { selectedThemeId: burgundy._id });
+      }
+    }
+  }
 
   console.log(`Template ready: ${template.slug} -> category ${wedding.name}`);
   console.log(`BURGUNDY_VELVET_THEME_ID=${burgundy._id}`);
-  console.log(`CHAMPAGNE_IVORY_THEME_ID=${champagne._id}`);
+  console.log(`EMERALD_VELVET_THEME_ID=${emerald._id}`);
   console.log(`Love story chapters: ${loveStoryItems.length} (media from DB/editor)`);
   console.log(`Gallery slots: ${galleryItems.length} (media from DB/editor)`);
 });
