@@ -9,7 +9,7 @@
     "test": "tsx --test src/**/*.test.ts",
     "start": "node dist/server.js",
     "seed:assets": "tsx src/scripts/upload-site-assets.ts",
-    "seed:templates": "tsx src/scripts/import-royal-reception.ts && tsx src/scripts/import-parambil-house.ts && tsx src/scripts/import-velvet-heritage.ts && tsx src/scripts/import-botanical-script.ts && tsx src/scripts/import-royal-ruby.ts && tsx src/scripts/import-aurelia-nocturne.ts && tsx src/scripts/import-cream-editorial.ts",
+    "seed:templates": "tsx src/scripts/import-royal-reception.ts && tsx src/scripts/import-sandalwood-terrace.ts && tsx src/scripts/import-velvet-heritage.ts && tsx src/scripts/import-botanical-script.ts && tsx src/scripts/import-royal-ruby.ts && tsx src/scripts/import-aurelia-nocturne.ts && tsx src/scripts/import-cream-editorial.ts",
     "seed:velvet": "tsx src/scripts/import-velvet-heritage.ts",
     "seed:botanical": "tsx src/scripts/import-botanical-script.ts",
     "seed:ruby": "tsx src/scripts/import-royal-ruby.ts",

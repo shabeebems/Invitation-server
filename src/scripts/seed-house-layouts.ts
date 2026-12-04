@@ -1,5 +1,5 @@
 /**
- * Backfill house template layout + ambiance defaults (parambil-house and derived works).
+ * Backfill house template layout + ambiance defaults (sandalwood-terrace and derived works).
  * Also strips removed house gallery fields.
  *
  * Run: npm run seed:house-layouts

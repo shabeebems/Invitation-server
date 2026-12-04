@@ -1,6 +1,6 @@
 /**
  * Deletes removed templates from MongoDB + managed Cloudinary assets.
- * Kept templates: parambil-house, royal-reception
+ * Kept templates: sandalwood-terrace, royal-reception
  *
  * Run: npm run cleanup:templates
  */
@@ -23,7 +23,7 @@ const REMOVE_SLUGS = [
   "burgundy-bloom",
 ];
 
-const KEEP_SLUGS = new Set(["parambil-house", "royal-reception"]);
+const KEEP_SLUGS = new Set(["sandalwood-terrace", "royal-reception"]);
 
 async function collectPublicIds(
   docs: Array<{

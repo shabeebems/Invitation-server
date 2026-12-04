@@ -8,7 +8,7 @@ const categoryRepository = new CategoryRepository();
 const templateRepository = new TemplateRepository();
 const themeRepository = new ThemeRepository();
 
-async function importParambilHouse(): Promise<void> {
+async function importSandalwoodTerrace(): Promise<void> {
   await connectDB();
 
   const category = await categoryRepository.findHouseWarming();
@@ -22,8 +22,8 @@ async function importParambilHouse(): Promise<void> {
   // Images live in the DB / Cloudinary and are edited in the template editor.
   // Do not pass `images` here so re-seeds keep whatever is already saved.
   const template = await templateRepository.upsertBySlug({
-    slug: "parambil-house",
-    name: "Parambil House",
+    slug: "sandalwood-terrace",
+    name: "Sandalwood Terrace",
     description: "Linen housewarming invitation with terracotta wax-seal envelope, program, and maps.",
     categoryId: category._id,
     isActive: true,
@@ -34,7 +34,7 @@ async function importParambilHouse(): Promise<void> {
       day: "12",
       monthYear: "September 2027",
       time: "09:30 AM onwards",
-      venueName: "Parambil House",
+      venueName: "Sandalwood Terrace",
       venueCity: "Muthanikuzhi, Ongallur • Palakkad",
       blessing:
         "May Allah bless this home with peace, barakah, boundless joy, and grant safety to all who enter.",
@@ -45,7 +45,7 @@ async function importParambilHouse(): Promise<void> {
       mashallahBadge: "Masha’Allah TabarakAllah",
       headlinePrefix: "Warm Welcome to the New Home of",
       familyLine: "with Alhan & Liyana",
-      houseName: "Parambil House",
+      houseName: "Sandalwood Terrace",
       eventDateIso: "2027-09-12T09:30:00+05:30",
       eventEndIso: "2027-09-12T18:00:00+05:30",
       countdownHeading: "The Auspicious Day Is Here! Welcome!",
@@ -90,9 +90,9 @@ async function importParambilHouse(): Promise<void> {
       ],
       locationTitle: "Venue & Directions",
       locationIntro:
-        "We look forward to welcoming you at Parambil House. Directions and the full address are below.",
+        "We look forward to welcoming you at Sandalwood Terrace. Directions and the full address are below.",
       destinationLabel: "Destination",
-      addressFull: "Parambil House, Muthanikuzhi, Ongallur, Palakkad, Kerala",
+      addressFull: "Sandalwood Terrace, Muthanikuzhi, Ongallur, Palakkad, Kerala",
       addressShort: "Muthanikuzhi, Ongallur",
       googleMapsUrl:
         "https://www.google.com/maps/place/10%C2%B047'42.8%22N+76%C2%B012'53.7%22E/@10.7952328,76.2123299,17z",
@@ -129,7 +129,7 @@ async function importParambilHouse(): Promise<void> {
   await mongoose.disconnect();
 }
 
-importParambilHouse().catch((error) => {
+importSandalwoodTerrace().catch((error) => {
   console.error("Failed to import housewarming template:", error);
   process.exit(1);
 });

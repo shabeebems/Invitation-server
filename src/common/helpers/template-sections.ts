@@ -137,7 +137,7 @@ export function resolveEnabledSections(
 
 export function familyFromTemplateSlug(slug: string): TemplateSectionFamily {
   const value = slug || "";
-  if (/parambil-house|house/i.test(value)) return "house";
+  if (/sandalwood-terrace|house/i.test(value)) return "house";
   if (/velvet-heritage|velvet/i.test(value)) return "velvet";
   if (/botanical-script|botanical/i.test(value)) return "botanical";
   if (/royal-ruby|ruby/i.test(value)) return "ruby";
