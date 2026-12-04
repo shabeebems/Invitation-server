@@ -127,7 +127,7 @@ runImport("Aurelia Nocturne", async () => {
       footer: "Elena Rose & Alexander James · Lake Como, Italy",
       craftedBy: "#ElenaAndAlexander",
       heroLayout: "cinematic-scene",
-      ambianceEffect: "sparkles",
+      ambianceEffect: "butterflies",
       enabledSections: [
         "hero",
         "couple",
