@@ -69,6 +69,7 @@ export const AURELIA_SECTIONS: SectionDef[] = [
   { id: "gallery", label: "Story Frames" },
   { id: "story", label: "Journey" },
   { id: "countdown", label: "Countdown" },
+  { id: "location", label: "Venue" },
   { id: "dress", label: "Dress Code" },
   { id: "final", label: "Closing" },
   { id: "footer", label: "Footer" },
