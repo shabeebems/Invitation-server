@@ -55,10 +55,8 @@ runImport("Velvet Heritage", async () => {
   });
 
   const galleryMeta = [
-    { eyebrow: "Mehndi", title: "Henna & bangles", caption: "Bridal details in burgundy and gold" },
+    { eyebrow: "Mehndi", title: "Henna & roses", caption: "Bridal details in burgundy and gold" },
     { eyebrow: "Golden hour", title: "Terrace sunset", caption: "Looking toward forever" },
-    { eyebrow: "Promise", title: "Wedding bands", caption: "Gold on velvet" },
-    { eyebrow: "Blooms", title: "Bouquet", caption: "Cream roses and burgundy dahlias" },
   ] as const;
 
   const galleryItems = galleryMeta.map((item, index) => {
@@ -121,7 +119,7 @@ runImport("Velvet Heritage", async () => {
       enabledSections: ["hero", "countdown", "gallery", "story", "location", "footer"],
       galleryEyebrow: "Our Gallery",
       galleryTitle: "Moments we will keep forever",
-      galleryIntro: "Henna, golden hour, and the quiet in-between.",
+      galleryIntro: "Henna glow and golden-hour quiet.",
       galleryLayout: "mosaic",
       galleryItems,
       loveStoryTitle: "Our Journey",
