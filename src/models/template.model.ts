@@ -69,6 +69,10 @@ export interface ITemplateContent {
   countdownLayout: string;
   heroLayout: string;
   ambianceEffect: string;
+  /** Library or user song id, or empty/"none" for silence. */
+  selectedSongId: string;
+  selectedSongTitle: string;
+  selectedSongUrl: string;
   programLayout: string;
   programEyebrow: string;
   programTitle: string;
@@ -168,6 +172,9 @@ export const SHARED_CONTENT_KEYS: TemplateContentTextKey[] = [
   "shareText",
   "shareMessage",
   "ambianceEffect",
+  "selectedSongId",
+  "selectedSongTitle",
+  "selectedSongUrl",
   "galleryEyebrow",
   "galleryTitle",
   "galleryIntro",

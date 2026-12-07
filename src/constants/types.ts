@@ -11,6 +11,14 @@ const TYPES = {
   IThemeService: Symbol.for("IThemeService"),
   IThemeController: Symbol.for("IThemeController"),
 
+  IAdminSongRepository: Symbol.for("IAdminSongRepository"),
+  IAdminSongService: Symbol.for("IAdminSongService"),
+  IAdminSongController: Symbol.for("IAdminSongController"),
+
+  IUserSongRepository: Symbol.for("IUserSongRepository"),
+  IUserSongService: Symbol.for("IUserSongService"),
+  IUserSongController: Symbol.for("IUserSongController"),
+
   IWorkRepository: Symbol.for("IWorkRepository"),
   IWorkService: Symbol.for("IWorkService"),
   IWorkController: Symbol.for("IWorkController"),

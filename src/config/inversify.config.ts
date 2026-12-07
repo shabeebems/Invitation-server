@@ -9,6 +9,10 @@ import TemplateController from "../controllers/implementations/template-controll
 import ITemplateController from "../controllers/interfaces/template-controller.interface";
 import ThemeController from "../controllers/implementations/theme-controller";
 import IThemeController from "../controllers/interfaces/theme-controller.interface";
+import AdminSongController from "../controllers/implementations/admin-song-controller";
+import IAdminSongController from "../controllers/interfaces/admin-song-controller.interface";
+import UserSongController from "../controllers/implementations/user-song-controller";
+import IUserSongController from "../controllers/interfaces/user-song-controller.interface";
 import WorkController from "../controllers/implementations/work-controller";
 import IWorkController from "../controllers/interfaces/work-controller.interface";
 import CategoryRepository from "../repositories/implementations/category-repository";
@@ -17,6 +21,10 @@ import TemplateRepository from "../repositories/implementations/template-reposit
 import ITemplateRepository from "../repositories/interfaces/template-repository.interface";
 import ThemeRepository from "../repositories/implementations/theme-repository";
 import IThemeRepository from "../repositories/interfaces/theme-repository.interface";
+import AdminSongRepository from "../repositories/implementations/admin-song-repository";
+import IAdminSongRepository from "../repositories/interfaces/admin-song-repository.interface";
+import UserSongRepository from "../repositories/implementations/user-song-repository";
+import IUserSongRepository from "../repositories/interfaces/user-song-repository.interface";
 import RefreshTokenRepository from "../repositories/implementations/refresh-token-repository";
 import IRefreshTokenRepository from "../repositories/interfaces/refresh-token-repository.interface";
 import UserRepository from "../repositories/implementations/user-repository";
@@ -56,6 +64,10 @@ import TemplateService from "../services/implementations/template-service";
 import ITemplateService from "../services/interfaces/template-service.interface";
 import ThemeService from "../services/implementations/theme-service";
 import IThemeService from "../services/interfaces/theme-service.interface";
+import AdminSongService from "../services/implementations/admin-song-service";
+import IAdminSongService from "../services/interfaces/admin-song-service.interface";
+import UserSongService from "../services/implementations/user-song-service";
+import IUserSongService from "../services/interfaces/user-song-service.interface";
 import WorkService from "../services/implementations/work-service";
 import IWorkService from "../services/interfaces/work-service.interface";
 import UserAdminController from "../controllers/implementations/user-admin-controller";
@@ -85,6 +97,14 @@ container.bind<ITemplateController>(TYPES.ITemplateController).to(TemplateContro
 container.bind<IThemeRepository>(TYPES.IThemeRepository).to(ThemeRepository);
 container.bind<IThemeService>(TYPES.IThemeService).to(ThemeService);
 container.bind<IThemeController>(TYPES.IThemeController).to(ThemeController);
+
+container.bind<IAdminSongRepository>(TYPES.IAdminSongRepository).to(AdminSongRepository);
+container.bind<IAdminSongService>(TYPES.IAdminSongService).to(AdminSongService);
+container.bind<IAdminSongController>(TYPES.IAdminSongController).to(AdminSongController);
+
+container.bind<IUserSongRepository>(TYPES.IUserSongRepository).to(UserSongRepository);
+container.bind<IUserSongService>(TYPES.IUserSongService).to(UserSongService);
+container.bind<IUserSongController>(TYPES.IUserSongController).to(UserSongController);
 
 container.bind<IWorkRepository>(TYPES.IWorkRepository).to(WorkRepository);
 container.bind<IWorkService>(TYPES.IWorkService).to(WorkService);

@@ -14,6 +14,8 @@ export const CATEGORY_IMAGE_FOLDER = "invitation/categories";
 export const TEMPLATE_IMAGE_FOLDER = "invitation/templates";
 export const WORK_IMAGE_FOLDER = "invitation/works";
 export const SITE_ASSET_FOLDER = "invitation/site";
+export const ADMIN_SONG_AUDIO_FOLDER = "invitation/admin-songs";
+export const USER_SONG_AUDIO_FOLDER = "invitation/user-songs";
 
 export type UploadedImage = {
   url: string;
@@ -91,6 +93,33 @@ export async function uploadImageFromUrl(url: string, folder: string): Promise<U
   return fromResult(result);
 }
 
+export async function uploadAudioBuffer(
+  file: Express.Multer.File,
+  folder: string = ADMIN_SONG_AUDIO_FOLDER
+): Promise<UploadedImage & { durationMs: number }> {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder,
+        resource_type: "video",
+      },
+      (error, result) => {
+        if (error || !result) {
+          reject(error || new Error("Audio upload failed"));
+          return;
+        }
+
+        resolve({
+          ...fromResult(result),
+          durationMs: Math.round((result.duration || 0) * 1000),
+        });
+      }
+    );
+
+    stream.end(file.buffer);
+  });
+}
+
 export function isManagedCloudinaryId(publicId?: string) {
   if (!publicId) {
     return false;
@@ -100,7 +129,9 @@ export function isManagedCloudinaryId(publicId?: string) {
     publicId.startsWith(`${CATEGORY_IMAGE_FOLDER}/`) ||
     publicId.startsWith(`${TEMPLATE_IMAGE_FOLDER}/`) ||
     publicId.startsWith(`${WORK_IMAGE_FOLDER}/`) ||
-    publicId.startsWith(`${SITE_ASSET_FOLDER}/`)
+    publicId.startsWith(`${SITE_ASSET_FOLDER}/`) ||
+    publicId.startsWith(`${ADMIN_SONG_AUDIO_FOLDER}/`) ||
+    publicId.startsWith(`${USER_SONG_AUDIO_FOLDER}/`)
   );
 }
 
@@ -110,6 +141,14 @@ export function isWorkCloudinaryId(publicId?: string) {
 
 export async function deleteCloudinaryImage(publicId?: string): Promise<void> {
   if (!isManagedCloudinaryId(publicId)) {
+    return;
+  }
+
+  if (
+    publicId!.startsWith(`${ADMIN_SONG_AUDIO_FOLDER}/`) ||
+    publicId!.startsWith(`${USER_SONG_AUDIO_FOLDER}/`)
+  ) {
+    await cloudinary.uploader.destroy(publicId!, { resource_type: "video" });
     return;
   }
 
