@@ -23,7 +23,6 @@ const userSongSchema = new Schema<IUserSong>(
       type: Schema.Types.ObjectId,
       ref: "Work",
       required: true,
-      index: true,
     },
     title: {
       type: String,
