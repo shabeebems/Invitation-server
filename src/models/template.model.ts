@@ -452,6 +452,8 @@ export interface ITemplate extends Document {
   categoryId: Types.ObjectId;
   selectedThemeId?: Types.ObjectId;
   isActive: boolean;
+  /** Home-page listing rank; lower numbers appear first. */
+  sortOrder: number;
   /** List price in rupees, shown struck through next to the offer price. */
   actualPrice: number;
   /** Price in rupees the template is offered at. */
@@ -559,6 +561,11 @@ const templateSchema = new Schema<ITemplate>(
     isActive: {
       type: Boolean,
       default: true,
+    },
+    sortOrder: {
+      type: Number,
+      default: 0,
+      min: 0,
     },
     actualPrice: {
       type: Number,

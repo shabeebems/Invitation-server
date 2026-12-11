@@ -34,6 +34,12 @@ templateRouter.put(
   asyncHandler((req, res) => templateController.updatePricing(req, res))
 );
 templateRouter.put(
+  "/:slug/order",
+  requireClientOrigin,
+  requireAdmin,
+  asyncHandler((req, res) => templateController.updateOrder(req, res))
+);
+templateRouter.put(
   "/:slug",
   requireClientOrigin,
   requireAdmin,

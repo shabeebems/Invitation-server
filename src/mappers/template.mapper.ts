@@ -17,6 +17,7 @@ export function toTemplateJson(template: ITemplate, themes: ITheme[] = []) {
     name: template.name,
     description: template.description,
     isActive: template.isActive,
+    sortOrder: template.sortOrder ?? 0,
     actualPrice: template.actualPrice ?? DEFAULT_ACTUAL_PRICE,
     offerPrice: template.offerPrice ?? DEFAULT_OFFER_PRICE,
     source: "template" as const,

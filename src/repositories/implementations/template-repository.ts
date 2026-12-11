@@ -13,14 +13,14 @@ export default class TemplateRepository implements ITemplateRepository {
     return TemplateModel.find()
       .populate("categoryId", "name")
       .populate("selectedThemeId", "title")
-      .sort({ createdAt: -1 });
+      .sort({ sortOrder: 1, createdAt: -1 });
   }
 
   async findActive(): Promise<ITemplate[]> {
     return TemplateModel.find({ isActive: true })
       .populate("categoryId", "name")
       .populate("selectedThemeId", "title")
-      .sort({ createdAt: -1 });
+      .sort({ sortOrder: 1, createdAt: -1 });
   }
 
   async findBySlug(slug: string): Promise<ITemplate | null> {
@@ -90,6 +90,10 @@ export default class TemplateRepository implements ITemplateRepository {
 
     if (data.selectedThemeId !== undefined) {
       update.selectedThemeId = data.selectedThemeId;
+    }
+
+    if (data.sortOrder !== undefined) {
+      update.sortOrder = data.sortOrder;
     }
 
     if (data.actualPrice !== undefined) {

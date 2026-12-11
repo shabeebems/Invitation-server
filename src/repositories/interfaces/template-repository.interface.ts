@@ -16,6 +16,7 @@ export type TemplateUpdate = {
   content?: Partial<ITemplateContent>;
   selectedThemeId?: string | Types.ObjectId;
   images?: ITemplateImage[];
+  sortOrder?: number;
   actualPrice?: number;
   offerPrice?: number;
 };

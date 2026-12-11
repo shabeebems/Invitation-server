@@ -301,6 +301,28 @@ export default class TemplateService implements ITemplateService {
     });
   }
 
+  async updateOrder(slug: string, body: unknown) {
+    return guard("Could not update order", async () => {
+      const normalized = slug.trim();
+      const fields = requestBody(body);
+
+      if (!normalized) {
+        throw new BadRequestError("Template slug is required");
+      }
+
+      const sortOrder = this.orderFrom(fields.sortOrder);
+
+      const template = await this.templateRepository.updateBySlug(normalized, { sortOrder });
+
+      if (!template) {
+        throw new NotFoundError("Template not found");
+      }
+
+      const [json] = await this.withThemes([template]);
+      return json;
+    });
+  }
+
   private priceFrom(value: unknown, label: string) {
     const price = Number(value);
 
@@ -309,6 +331,16 @@ export default class TemplateService implements ITemplateService {
     }
 
     return price;
+  }
+
+  private orderFrom(value: unknown) {
+    const order = Number(value);
+
+    if (value === "" || value === null || value === undefined || !Number.isInteger(order) || order < 0) {
+      throw new BadRequestError("Order must be a whole number of 0 or more");
+    }
+
+    return order;
   }
 
   private async withThemes(templates: ITemplate[]) {
