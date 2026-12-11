@@ -363,6 +363,11 @@ export default class PaymentService implements IPaymentService {
     };
   }
 
+  private paidRupeesFromOrder(order: IOrder) {
+    const paise = Number(order.amount);
+    return Number.isFinite(paise) && paise >= 0 ? Math.round(paise / 100) : 0;
+  }
+
   private async publishLinkedWork(order: IOrder, now: Date) {
     if (!order.workId) {
       return undefined as string | undefined;
@@ -375,6 +380,7 @@ export default class PaymentService implements IPaymentService {
 
     work.paymentStatus = "paid";
     work.isPublished = true;
+    work.paidAmount = this.paidRupeesFromOrder(order);
     work.orderId = order._id as Types.ObjectId;
     work.publishedAt = now;
     await work.save();

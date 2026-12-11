@@ -160,6 +160,7 @@ export default class WorkService implements IWorkService {
       let paymentStatus: "unpaid" | "paid" = "unpaid";
       let linkedOrderId: Types.ObjectId | null = null;
       let claimedWorkId: Types.ObjectId | undefined;
+      let paidAmount: number | null = null;
 
       if (orderId) {
         if (!Types.ObjectId.isValid(orderId)) {
@@ -185,13 +186,18 @@ export default class WorkService implements IWorkService {
           const existing = await this.workRepository.findById(this.idOf(order.workId));
           if (existing && this.idOf(existing.userId) === userId) {
             // Heal if mark-paid succeeded earlier but work publish did not.
+            const charged = Math.round(Number(order.amount || 0) / 100);
             if (existing.paymentStatus !== "paid") {
               existing.paymentStatus = "paid";
               existing.isPublished = true;
+              existing.paidAmount = charged;
               existing.orderId = order._id as Types.ObjectId;
               existing.publishedAt = existing.publishedAt || new Date();
               await existing.save();
               void this.notifications.invitationPublished(String(existing._id));
+            } else if (existing.paidAmount == null) {
+              existing.paidAmount = charged;
+              await existing.save();
             }
             const [json] = await this.withThemes([existing]);
             return json;
@@ -221,6 +227,7 @@ export default class WorkService implements IWorkService {
 
         paymentStatus = "paid";
         linkedOrderId = order._id as Types.ObjectId;
+        paidAmount = Math.round(Number(order.amount || 0) / 100);
       }
 
       const snapshot = await this.snapshotFromTemplate(template);
@@ -258,6 +265,7 @@ export default class WorkService implements IWorkService {
           templateId,
           selectedThemeId,
           paymentStatus,
+          paidAmount,
           orderId: linkedOrderId,
           isPublished: paymentStatus === "paid",
           publishedAt: paymentStatus === "paid" ? new Date() : null,

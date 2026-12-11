@@ -14,6 +14,7 @@ export type WorkInput = {
   selectedThemeId?: string | Types.ObjectId | null;
   isActive?: boolean;
   paymentStatus?: "unpaid" | "paid";
+  paidAmount?: number | null;
   orderId?: Types.ObjectId | null;
   isPublished?: boolean;
   publishedAt?: Date | null;
@@ -24,6 +25,7 @@ export type WorkInput = {
 export type WorkUpdate = {
   name?: string;
   paymentStatus?: "unpaid" | "paid";
+  paidAmount?: number | null;
   orderId?: Types.ObjectId | null;
   isPublished?: boolean;
   publishedAt?: Date | null;

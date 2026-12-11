@@ -19,6 +19,8 @@ export interface IWork extends Document {
   isActive: boolean;
   isPublished: boolean;
   paymentStatus: "unpaid" | "paid";
+  /** Amount actually charged when published, in whole rupees. */
+  paidAmount?: number | null;
   orderId?: Types.ObjectId;
   publishedAt?: Date;
   publishedNoticeAt?: Date | null;
@@ -84,6 +86,11 @@ const workSchema = new Schema<IWork>(
       enum: ["unpaid", "paid"],
       default: "unpaid",
       index: true,
+    },
+    paidAmount: {
+      type: Number,
+      default: null,
+      min: 0,
     },
     orderId: {
       type: Schema.Types.ObjectId,

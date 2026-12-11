@@ -4,12 +4,14 @@ import { WorkModel, IWork } from "../../models/work.model";
 import "../../models/theme.model";
 import "../../models/category.model";
 import "../../models/template.model";
+import "../../models/order.model";
 import IWorkRepository, { WorkInput, WorkUpdate } from "../interfaces/work-repository.interface";
 
 const populatePaths = [
   { path: "categoryId", select: "name" },
-  { path: "templateId", select: "name slug" },
+  { path: "templateId", select: "name slug offerPrice actualPrice" },
   { path: "selectedThemeId", select: "title" },
+  { path: "orderId", select: "amount" },
 ] as const;
 
 @injectable()
@@ -51,6 +53,7 @@ export default class WorkRepository implements IWorkRepository {
       selectedThemeId: data.selectedThemeId || null,
       isActive: data.isActive ?? true,
       paymentStatus: data.paymentStatus || "unpaid",
+      paidAmount: data.paidAmount ?? null,
       orderId: data.orderId || null,
       isPublished: data.isPublished ?? (data.paymentStatus === "paid"),
       publishedAt: data.publishedAt || (data.paymentStatus === "paid" ? new Date() : null),
