@@ -40,6 +40,7 @@ export const CONTENT_FIELD_MAX: Partial<Record<TemplateContentTextKey, number>> 
   footer: 120,
   shareText: 1200,
   shareMessage: 1200,
+  shareEnabled: 8,
   envelopeTagline: 80,
   skipLabel: 40,
   openHint: 80,

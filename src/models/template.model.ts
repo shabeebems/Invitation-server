@@ -54,6 +54,8 @@ export interface ITemplateContent {
   shareText: string;
   /** Owner-edited WhatsApp message; empty means the message is built from the invitation details. */
   shareMessage: string;
+  /** "false" hides the corner Share button; empty/true keeps it visible. */
+  shareEnabled: string;
   envelopeTagline: string;
   skipLabel: string;
   openHint: string;
@@ -171,6 +173,7 @@ export const SHARED_CONTENT_KEYS: TemplateContentTextKey[] = [
   "blessing",
   "shareText",
   "shareMessage",
+  "shareEnabled",
   "ambianceEffect",
   "selectedSongId",
   "selectedSongTitle",
