@@ -12,11 +12,6 @@ export default class SmtpEmailSender implements IEmailSender {
 
   async send(message: OutboundEmail): Promise<void> {
     const transport = this.transporter();
-    const link = message.text.match(/https?:\/\/\S+/)?.[0];
-
-    if (link && process.env.NODE_ENV !== "production") {
-      console.info("email.link", { to: message.to, subject: message.subject, link });
-    }
 
     try {
       await transport.sendMail({

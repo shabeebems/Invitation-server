@@ -232,7 +232,9 @@ export default class WorkService implements IWorkService {
 
       const snapshot = await this.snapshotFromTemplate(template);
       const family = contentFamilyFromCategory(category.name);
-      const details = assertAndClampContent(parseTemplateContent(fields.details ?? fields.content));
+      const details = assertAndClampContent(parseTemplateContent(fields.details ?? fields.content), null, {
+        createdAt: new Date(),
+      });
       const slug = await this.uniqueWorkSlug(name);
       const selectedThemeId = await this.themeForTemplate(
         templateId,
@@ -312,7 +314,9 @@ export default class WorkService implements IWorkService {
       }
 
       const currentContent = JSON.parse(JSON.stringify(existing.content || {})) as ITemplateContent;
-      const patch = assertAndClampContent(parseTemplateContent(fields.content), currentContent);
+      const patch = assertAndClampContent(parseTemplateContent(fields.content), currentContent, {
+        createdAt: existing.createdAt,
+      });
       const content: ITemplateContent = { ...currentContent, ...patch };
 
       if (patch.galleryItems) {
